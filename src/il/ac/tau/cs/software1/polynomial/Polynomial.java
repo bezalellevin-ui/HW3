@@ -5,13 +5,15 @@ package il.ac.tau.cs.software1.polynomial;
  */
 public class Polynomial {
 
-	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays only.
+	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays
+	// only.
+	private double[] poly;
 
 	/*
 	 * Creates the zero polynomial: p(x) = 0 for every x.
 	 */
 	public Polynomial() {
-		// TODO (Question 1): implement
+		this.poly = new double[] { 0.0 };
 	}
 
 	/*
@@ -19,19 +21,27 @@ public class Polynomial {
 	 * coefficients[i] is the coefficient of x^i.
 	 *
 	 * @pre: coefficients != null && coefficients.length >= 1
+	 * 
 	 * @post: later changes to the given array do not change this polynomial
 	 */
 	public Polynomial(double[] coefficients) {
-		// TODO (Question 1): implement
+		this.poly = coefficients.clone();
 	}
 
 	/*
-	 * Returns the degree of this polynomial: the largest exponent whose coefficient is not 0.
+	 * Returns the degree of this polynomial: the largest exponent whose coefficient
+	 * is not 0.
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
-		// TODO (Question 1): implement
-		return 0;
+		int n = this.poly.length;
+		int degree = 0;
+		for (int i = 0; i < n; i++) {
+			if (this.poly[i] != 0.0) {
+				degree = i;
+			}
+		}
+		return degree;
 	}
 
 	/*
@@ -41,46 +51,89 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		// TODO (Question 1): implement
-		return 0.0;
+		int degree = this.getDegree();
+		if (n > degree) {
+			return 0.0;
+		}
+		return this.poly[n];
 	}
 
 	/*
 	 * Sets the coefficient of x^n in this polynomial to c.
-	 * n may be larger than the degree: until now that coefficient was 0, and now it is c.
+	 * n may be larger than the degree: until now that coefficient was 0, and now it
+	 * is c.
 	 *
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		int degree = this.getDegree();
+		if (n > degree) {
+			double[] newPoly = new double[n + 1];
+			for (int i = 0; i <= degree; i++) {
+				newPoly[i] = this.poly[i];
+			}
+			newPoly[n] = c;
+			this.poly = newPoly;
+		} else {
+			this.poly[n] = c;
+		}
+
 	}
 
 	/*
-	 * Adds the given polynomial to this polynomial, and returns the sum as a new polynomial.
+	 * Adds the given polynomial to this polynomial, and returns the sum as a new
+	 * polynomial.
 	 *
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int n = polynomial.getDegree() + 1;
+		int m = this.getDegree() + 1;
+		if (n < m) {
+			double[] newPoly = new double[m];
+			for (int i = 0; i < m; i++) {
+				newPoly[i] = this.poly[i];
+			}
+			for (int i = 0; i < n; i++) {
+				newPoly[i] += polynomial.getCoefficient(i);
+			}
+			return new Polynomial(newPoly);
+		} else {
+			double[] newPoly = new double[n];
+			for (int i = 0; i < n; i++) {
+				newPoly[i] = polynomial.getCoefficient(i);
+			}
+			for (int i = 0; i < m; i++) {
+				newPoly[i] += this.poly[i];
+			}
+			return new Polynomial(newPoly);
+		}
+
 	}
 
 	/*
-	 * Multiplies this polynomial by the number a, and returns the result as a new polynomial.
+	 * Multiplies this polynomial by the number a, and returns the result as a new
+	 * polynomial.
 	 *
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		double[] newPoly = new double[this.poly.length];
+		for (int i = 0; i < this.poly.length; i++) {
+			newPoly[i] = this.poly[i] * a;
+		}
+		return new Polynomial(newPoly);
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double compute = 0.0;
+		for (int i = 0; i < this.poly.length; i++) {
+			compute += this.poly[i] * Math.pow(x, i);
+		}
+		return compute;
 	}
 
 	/*
@@ -91,17 +144,30 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		double[] newPoly = this.poly.clone();
+		for (int i = 0; i < this.poly.length; i++) {
+			newPoly[i] *= i;
+		}
+		for (int i = 1; i < this.poly.length; i++) {
+			newPoly[i - 1] = newPoly[i];
+		}
+		newPoly[newPoly.length - 1] = 0.0;
+		return new Polynomial(newPoly);
 	}
 
 	/*
-	 * Returns true if and only if x is an extremum point (a local minimum or a local maximum)
-	 * of this polynomial, according to this test: the value of the first derivative at x
+	 * Returns true if and only if x is an extremum point (a local minimum or a
+	 * local maximum)
+	 * of this polynomial, according to this test: the value of the first derivative
+	 * at x
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
+		Polynomial firstDerivation = this.getFirstDerivation();
+		Polynomial secondDerivation = firstDerivation.getFirstDerivation();
+		if (firstDerivation.computePolynomial(x) == 0.0 && secondDerivation.computePolynomial(x) != 0.0) {
+			return true;
+		}
 		return false;
 	}
 }
